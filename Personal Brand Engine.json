@@ -1,0 +1,388 @@
+{
+  "name": "Personal Brand Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        -80
+      ],
+      "id": "435953b1-9bc9-4078-a51c-00a23f0f396e",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1y7dObf9FjjooVfv1v1yZsEHm9xHlVkW0iOKBeQh2h_o",
+          "mode": "list",
+          "cachedResultName": "AutoPilot_Content_Calendar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1y7dObf9FjjooVfv1v1yZsEHm9xHlVkW0iOKBeQh2h_o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1y7dObf9FjjooVfv1v1yZsEHm9xHlVkW0iOKBeQh2h_o/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -112,
+        -160
+      ],
+      "id": "b6ae5010-c22b-4c89-a5db-68974ed5710d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MSOZfUqMWjqIIEgn",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": " Bearer GROQ_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a LinkedIn and Instagram content writer for Subin, an AI Product Engineer from Odisha, India. Write engaging professional posts.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Write a LinkedIn {{ $json.Post_Type }} post about: {{ $json.Topic }}. Format: 1 strong hook line, 3-4 key points with emojis, 1 CTA. Max 200 words. Then give 10 relevant hashtags.\"\n    }\n  ],\n  \"temperature\": 0.7,\n  \"max_tokens\": 500\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        304,
+        -192
+      ],
+      "id": "7831d9ff-3a25-4045-9d27-8ee39a123921",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": " Bearer GROQ_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are an Instagram content writer for Subin, an AI Product Engineer from Odisha, India. Write short punchy captions.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Write an Instagram {{ $('Limit').item.json.Post_Type }} caption about: {{ $('Limit').item.json.Topic }}. Format: 1 catchy first line, 3 short punchy points with emojis, strong CTA. Max 150 words. Then give 15 hashtags separately.\"\n    }\n  ],\n  \"temperature\": 0.8,\n  \"max_tokens\": 500\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        512,
+        -112
+      ],
+      "id": "6bda65d5-0bee-4255-80cd-4b4379ecf237",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1y7dObf9FjjooVfv1v1yZsEHm9xHlVkW0iOKBeQh2h_o",
+          "mode": "list",
+          "cachedResultName": "AutoPilot_Content_Calendar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1y7dObf9FjjooVfv1v1yZsEHm9xHlVkW0iOKBeQh2h_o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1y7dObf9FjjooVfv1v1yZsEHm9xHlVkW0iOKBeQh2h_o/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Processing",
+            "Caption_Generated": "={{ $('HTTP Request').item.json.choices[0].message.content }}",
+            "Hashtags": "={{ $('HTTP Request1').item.json.choices[0].message.content }}",
+            "Posted_At": "={{ $now.toISO() }}",
+            "Post_ID": "={{ $('Limit').item.json.Post_ID }}"
+          },
+          "matchingColumns": [
+            "Post_ID"
+          ],
+          "schema": [
+            {
+              "id": "Post_ID",
+              "displayName": "Post_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post_Type",
+              "displayName": "Post_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Caption_Generated",
+              "displayName": "Caption_Generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hashtags",
+              "displayName": "Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Posted_At",
+              "displayName": "Posted_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -208
+      ],
+      "id": "3194a978-c58d-4c7d-9733-720ceca51574",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MSOZfUqMWjqIIEgn",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -96
+      ],
+      "id": "a20d5572-f7d1-4cfc-a811-23db9904ec6d",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "chatId": "7128952744",
+        "text": "=🤖 *AutoPilot AI — Daily Post Ready!*  📅 Date: {{ $('Limit').item.json.Date }} 📌 Topic: {{ $('Limit').item.json.Topic }} 🏷️ Type: {{ $('Limit').item.json.Post_Type }}  ━━━━━━━━━━━━━━━ 💼 *LINKEDIN CAPTION:* ━━━━━━━━━━━━━━━ {{ $('HTTP Request').item.json.choices[0].message.content }}  ━━━━━━━━━━━━━━━ 📸 *INSTAGRAM CAPTION:* ━━━━━━━━━━━━━━━ {{ $('HTTP Request1').item.json.choices[0].message.content }}  ━━━━━━━━━━━━━━━ ✅ Dono copy karo aur post karo!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        -128
+      ],
+      "id": "476a64b4-f108-4ecf-a520-7ff62d6f9269",
+      "name": "Send a text message",
+      "webhookId": "bcea6f92-a2a4-48b0-a6d2-628a64ba8fdf",
+      "credentials": {
+        "telegramApi": {
+          "id": "eEvkJu1SsRdJXfma",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "5d398c6f-ba60-4a09-9faa-8095bc631e21",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "807cc3016ddd2a210bc630da2f7a5b287454ce00038eecdcb42e9686baaf875b"
+  },
+  "id": "7fTSVRRp7hwJ5ViB",
+  "tags": []
+}
